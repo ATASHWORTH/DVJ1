@@ -182,12 +182,29 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
             </ul>
           </div>
           
-          {scriptures.length > 0 && (
+          {/* Scripture Texts */}
+          {virtue.scriptureTexts && virtue.scriptureTexts.length > 0 && (
             <div className="pt-3 border-t border-blue-200">
-              <h4 className="text-sm font-medium text-gray-800 mb-1">Scripture:</h4>
-              <div className="text-xs text-gray-600">
-                {scriptures.map((scripture: string, index: number) => (
-                  <div key={index}>{scripture}</div>
+              <h4 className="text-sm font-medium text-gray-800 mb-2">Scripture:</h4>
+              <div className="space-y-2">
+                {virtue.scriptureTexts.map((scriptureText: string, index: number) => (
+                  <div key={index} className="text-xs text-gray-600 italic bg-blue-50 p-2 rounded">
+                    "{scriptureText}"
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Philosophical Quotes */}
+          {virtue.philosophicalQuotes && virtue.philosophicalQuotes.length > 0 && (
+            <div className="pt-3 border-t border-blue-200">
+              <h4 className="text-sm font-medium text-gray-800 mb-2">Classical Wisdom:</h4>
+              <div className="space-y-2">
+                {virtue.philosophicalQuotes.map((quote: string, index: number) => (
+                  <div key={index} className="text-xs text-gray-600 italic bg-amber-50 p-2 rounded">
+                    "{quote}"
+                  </div>
                 ))}
               </div>
             </div>
