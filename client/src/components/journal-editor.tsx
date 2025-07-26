@@ -11,11 +11,17 @@ interface JournalEditorProps {
   date: string;
 }
 
+interface JournalPrompts {
+  [key: string]: string;
+}
+
 export default function JournalEditor({ selectedVirtue, entry, date }: JournalEditorProps) {
   const [content, setContent] = useState(entry?.content || "");
   const [wordCount, setWordCount] = useState(0);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [isFocusMode, setIsFocusMode] = useState(false);
+  const [sessionType, setSessionType] = useState<'morning' | 'evening'>('morning');
+  const [promptResponses, setPromptResponses] = useState<JournalPrompts>({});
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -67,39 +73,59 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
   });
 
   useEffect(() => {
-    const words = content.trim().split(/\s+/).filter(word => word.length > 0).length;
-    setWordCount(content.trim() === "" ? 0 : words);
-  }, [content]);
+    const allResponses = Object.values(promptResponses).join(' ');
+    const words = allResponses.trim().split(/\s+/).filter(word => word.length > 0).length;
+    setWordCount(allResponses.trim() === "" ? 0 : words);
+  }, [promptResponses]);
 
   useEffect(() => {
     if (entry) {
-      setContent(entry.content);
+      try {
+        const parsedContent = JSON.parse(entry.content);
+        if (parsedContent.prompts) {
+          setPromptResponses(parsedContent.prompts);
+          setSessionType(parsedContent.sessionType || 'morning');
+        }
+      } catch {
+        // Legacy content format
+        setContent(entry.content);
+      }
       setLastSaved(entry.updatedAt ? new Date(entry.updatedAt) : null);
     } else {
-      setContent("");
+      setPromptResponses({});
       setLastSaved(null);
     }
   }, [entry]);
 
   // Auto-save functionality
   useEffect(() => {
-    if (content && content !== (entry?.content || "")) {
+    const currentResponses = JSON.stringify(promptResponses);
+    if (currentResponses !== '{}' && Object.values(promptResponses).some(response => response.trim())) {
       const timeoutId = setTimeout(() => {
         handleSave();
-      }, 3000);
+      }, 5000); // Longer delay for structured prompts
 
       return () => clearTimeout(timeoutId);
     }
-  }, [content, selectedVirtue]);
+  }, [promptResponses, selectedVirtue, sessionType]);
 
   const handleSave = () => {
-    if (!content.trim()) return;
+    const structuredContent = {
+      sessionType,
+      virtue: selectedVirtue,
+      prompts: promptResponses
+    };
+    
+    const compiledContent = JSON.stringify(structuredContent, null, 2);
+    const totalWordCount = Object.values(promptResponses).join(' ').split(/\s+/).filter(word => word.length > 0).length;
+    
+    if (totalWordCount === 0) return;
     
     saveEntryMutation.mutate({
       date,
       virtue: selectedVirtue,
-      content: content.trim(),
-      wordCount: wordCount.toString(),
+      content: compiledContent,
+      wordCount: totalWordCount.toString(),
     });
   };
 
@@ -110,12 +136,13 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
   };
 
   const handleExport = () => {
-    if (!content.trim()) return;
+    if (Object.values(promptResponses).every(response => !response.trim())) return;
     
     const exportData = {
       date,
+      sessionType,
       virtue: selectedVirtue,
-      content: content.trim(),
+      prompts: promptResponses,
       wordCount: wordCount.toString(),
     };
 
@@ -123,7 +150,7 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `journal-entry-${date}.json`;
+    a.download = `journal-entry-${sessionType}-${date}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -133,6 +160,45 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
   const virtue = getVirtueById(selectedVirtue);
   const practices = virtue?.practices || [];
   const scriptures = virtue?.scriptures || [];
+
+  const morningPrompts = [
+    { id: 'presence', label: 'Invite God\'s presence into this reflection now. Be still and know that I am GOD', placeholder: 'Take a moment to center yourself...' },
+    { id: 'sleep_quality', label: 'Sleep quality:', placeholder: 'How did you sleep?' },
+    { id: 'physical_state', label: 'Physical state:', placeholder: 'How does your body feel?' },
+    { id: 'emotional_tone', label: 'Emotional tone:', placeholder: 'What emotions are present?' },
+    { id: 'distractions', label: 'Immediate distractions:', placeholder: 'What might pull your attention today?' },
+    { id: 'virtue_focus', label: `Virtue focus for today (${virtue?.name || 'virtue'}):`, placeholder: `How will you practice ${virtue?.name.toLowerCase() || 'this virtue'} today?` },
+    { id: 'scripture_reading', label: 'Scripture:', placeholder: 'What passage will guide you today?' },
+    { id: 'intention_setting', label: 'Intention setting and plans:', placeholder: 'What are your intentions for today?' },
+    { id: 'virtue_practice', label: `How will I live out today's virtue?`, placeholder: `Specific ways to practice ${virtue?.name.toLowerCase() || 'this virtue'}...` },
+    { id: 'primary_goal', label: 'Primary goal:', placeholder: 'What is your main focus today?' },
+    { id: 'relational_priority', label: 'Relational priority:', placeholder: 'Who will you prioritize in relationships?' },
+    { id: 'act_of_service', label: 'Act of service:', placeholder: 'How will you serve others today?' },
+    { id: 'time_to_protect', label: 'Time to protect:', placeholder: 'What time will you guard for important things?' },
+    { id: 'addictions_note', label: 'Addictions:', placeholder: 'Any patterns to be mindful of today?' },
+    { id: 'defects_of_character', label: 'Defects of character: what temptation is likely to pull me off-course today?', placeholder: 'What character defects might challenge you?' },
+    { id: 'counter_prayer', label: 'Counter-prayer: Lord, I come to you today not as someone strong but as someone willing...', placeholder: 'Write your morning prayer...' },
+    { id: 'scripture_reflection', label: 'Reflect on one of these passages: Psalm 51, Romans 6:6-14, Galatians 5:16-25, 2 Corinthians 12:9, Philippians 2:12-13', placeholder: 'Choose a passage and reflect...' },
+    { id: 'prayer_of_offering', label: 'Prayer of offering:', placeholder: 'Offer your day to God...' }
+  ];
+
+  const eveningPrompts = [
+    { id: 'presence_evening', label: 'Invite God\'s presence into this reflection now. Be still and know that I am GOD. Lord, help me to see clearly and to live honestly.', placeholder: 'Center yourself for reflection...' },
+    { id: 'review_of_day', label: 'Review of the day (key actions/moments/choices):', placeholder: 'What were the significant moments of your day?' },
+    { id: 'virtue_check', label: `Virtue check-in: Where did I live out ${virtue?.name || 'virtue'}?`, placeholder: `How did you practice ${virtue?.name.toLowerCase() || 'this virtue'} today?` },
+    { id: 'virtue_failure', label: `Where did I fall short or act contrary to ${virtue?.name || 'virtue'}?`, placeholder: `Where did you struggle with ${virtue?.name.toLowerCase() || 'this virtue'}?` },
+    { id: 'examen_gratitude', label: 'The Examen (Ignatian style): Gratitude - What am I thankful for today?', placeholder: 'List what you are grateful for...' },
+    { id: 'examen_consolation', label: 'Consolation - Where did I feel most alive in God\'s will?', placeholder: 'When did you feel most connected to God?' },
+    { id: 'examen_desolation', label: 'Desolation - When did I feel spiritually dull, anxious, or resistant?', placeholder: 'When did you feel distant from God?' },
+    { id: 'examen_illumination', label: 'Illumination - What is God showing me about myself today?', placeholder: 'What insights did God reveal?' },
+    { id: 'examen_response', label: 'Response - How do I respond to this insight? (short prayer, intention, or thought)', placeholder: 'How will you respond to God\'s guidance?' },
+    { id: 'confession_intention', label: 'Confession & Intention: What do I need to confess or repent of today?', placeholder: 'What do you need to confess?' },
+    { id: 'tomorrow_growth', label: 'What is one step I can take tomorrow to grow in virtue?', placeholder: 'How will you grow tomorrow?' },
+    { id: 'scripture_quote', label: 'Scripture or Quote: What line has stuck with you from any of the day\'s readings?', placeholder: 'What scripture or quote resonated with you?' },
+    { id: 'closing_prayer', label: 'Closing prayer: Save us, O Lord, while waking, and guard us while sleeping, that awake we may watch with Christ and asleep may rest in peace. The Lord grant us a quiet night and a perfect death. Amen.', placeholder: 'Add your personal closing prayer...' }
+  ];
+
+  const currentPrompts = sessionType === 'morning' ? morningPrompts : eveningPrompts;
 
   const formatLastSaved = (date: Date) => {
     return date.toLocaleTimeString('en-US', { 
@@ -145,20 +211,11 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold text-ios-dark">Today's Reflection</h2>
+        <h2 className="text-xl font-semibold text-ios-dark">Virtue Journal</h2>
         <div className="flex items-center space-x-2">
           <span className="text-sm text-ios-gray" data-testid="word-count">
             {wordCount} words
           </span>
-          <button 
-            className="text-ios-blue text-sm hover:text-blue-700 transition-colors"
-            onClick={handleSave}
-            disabled={saveEntryMutation.isPending}
-            data-testid="button-save"
-          >
-            <i className="fas fa-save mr-1"></i>
-            {saveEntryMutation.isPending ? "Saving..." : "Save"}
-          </button>
         </div>
       </div>
 
@@ -212,26 +269,57 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
         </div>
       )}
 
-      {/* Writing Interface */}
-      <div className={`relative ${isFocusMode ? 'fixed inset-0 z-50 bg-white p-8' : ''}`}>
-        <textarea
-          className={`w-full p-4 border border-gray-200 rounded-xl resize-none focus:ring-2 focus:ring-ios-blue focus:border-transparent transition-all duration-200 placeholder-gray-400 ${
-            isFocusMode ? 'h-full text-lg leading-relaxed border-none focus:ring-0' : 'h-64'
-          }`}
-          placeholder={`Begin your reflection... How did ${virtue?.name.toLowerCase()} show up in your day?`}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          data-testid="textarea-content"
-        />
+      {/* Session Type Selector */}
+      <div className="flex justify-center mb-6">
+        <div className="flex bg-gray-100 rounded-lg p-1">
+          <button
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              sessionType === 'morning' 
+                ? 'bg-white text-ios-blue shadow-sm' 
+                : 'text-gray-600 hover:text-gray-800'
+            }`}
+            onClick={() => setSessionType('morning')}
+            data-testid="button-morning"
+          >
+            <i className="fas fa-sun mr-2"></i>
+            Morning Journal
+          </button>
+          <button
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              sessionType === 'evening' 
+                ? 'bg-white text-ios-blue shadow-sm' 
+                : 'text-gray-600 hover:text-gray-800'
+            }`}
+            onClick={() => setSessionType('evening')}
+            data-testid="button-evening"
+          >
+            <i className="fas fa-moon mr-2"></i>
+            Evening Journal
+          </button>
+        </div>
+      </div>
+
+      {/* Structured Journal Prompts */}
+      <div className="space-y-4 mb-6">
+        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+          {sessionType === 'morning' ? 'Morning' : 'Evening'} Journal - {new Date(date).toLocaleDateString()}
+        </h3>
         
-        {/* Focus mode toggle */}
-        <button 
-          className="absolute top-3 right-3 text-ios-gray hover:text-ios-dark transition-colors"
-          onClick={() => setIsFocusMode(!isFocusMode)}
-          data-testid="button-focus-mode"
-        >
-          <i className={`fas ${isFocusMode ? 'fa-compress-arrows-alt' : 'fa-expand-arrows-alt'}`}></i>
-        </button>
+        {currentPrompts.map((prompt, index) => (
+          <div key={prompt.id} className="bg-gray-50 rounded-lg p-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              {prompt.label}
+            </label>
+            <textarea
+              className="w-full p-3 border border-gray-200 rounded-lg resize-none focus:ring-2 focus:ring-ios-blue focus:border-transparent transition-all duration-200 placeholder-gray-400"
+              placeholder={prompt.placeholder}
+              value={promptResponses[prompt.id] || ''}
+              onChange={(e) => setPromptResponses(prev => ({ ...prev, [prompt.id]: e.target.value }))}
+              rows={prompt.id === 'counter_prayer' || prompt.id === 'scripture_reflection' || prompt.id === 'closing_prayer' ? 4 : 2}
+              data-testid={`textarea-${prompt.id}`}
+            />
+          </div>
+        ))}
       </div>
 
       {/* Entry Actions */}
@@ -248,6 +336,15 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
         </div>
         <div className="flex items-center space-x-3">
           <button 
+            className="text-ios-blue text-sm hover:text-blue-700 transition-colors"
+            onClick={handleSave}
+            disabled={saveEntryMutation.isPending || Object.values(promptResponses).every(response => !response.trim())}
+            data-testid="button-save"
+          >
+            <i className="fas fa-save mr-1"></i>
+            {saveEntryMutation.isPending ? "Saving..." : "Save"}
+          </button>
+          <button 
             className="text-ios-gray hover:text-red-500 transition-colors"
             onClick={handleDelete}
             disabled={deleteEntryMutation.isPending || !entry}
@@ -258,7 +355,7 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
           <button 
             className="text-ios-gray hover:text-ios-blue transition-colors"
             onClick={handleExport}
-            disabled={!content.trim()}
+            disabled={Object.values(promptResponses).every(response => !response.trim())}
             data-testid="button-export"
           >
             <i className="fas fa-download"></i>
