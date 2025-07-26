@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+  
+  /* iOS-inspired colors */
+  --ios-blue: hsl(207, 100%, 52%);
+  --ios-green: hsl(134, 67%, 46%);
+  --ios-orange: hsl(36, 100%, 50%);
+  --ios-gray: hsl(240, 2%, 56%);
+  --ios-light-gray: hsl(240, 9%, 97%);
+  --ios-dark: hsl(240, 9%, 11%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Navigation Styles */
+  .nav-btn {
+    @apply px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-all duration-200 flex items-center;
+  }
+  
+  .nav-btn.active {
+    @apply text-blue-600 bg-blue-50;
+  }
+
+  /* Virtue Tag Styles */
+  .virtue-tag {
+    @apply px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 flex items-center justify-center transition-all duration-200 cursor-pointer;
+  }
+  
+  .virtue-tag.selected {
+    @apply bg-blue-50 border-blue-600 text-blue-600;
+  }
+
+  /* Calendar Styles */
+  .calendar-day {
+    @apply relative h-12 flex items-center justify-center text-sm cursor-pointer hover:bg-gray-50 rounded-lg transition-colors duration-200;
+  }
+  
+  .calendar-day.inactive {
+    @apply text-gray-300 cursor-default hover:bg-transparent;
+  }
+  
+  .calendar-day.today {
+    @apply bg-blue-600 text-white font-bold hover:bg-blue-700;
+  }
+  
+  .calendar-day.has-entry {
+    @apply font-medium;
+  }
+  
+  .virtue-indicator {
+    @apply absolute bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 rounded-full;
+  }
+
+  /* Filter Tags */
+  .filter-tag {
+    @apply px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium text-gray-700 transition-colors duration-200 cursor-pointer;
+  }
+  
+  .filter-tag.active {
+    @apply bg-blue-600 text-white hover:bg-blue-700;
+  }
+
+  /* iOS Colors */
+  .text-ios-blue { color: var(--ios-blue); }
+  .text-ios-green { color: var(--ios-green); }
+  .text-ios-orange { color: var(--ios-orange); }
+  .text-ios-gray { color: var(--ios-gray); }
+  .text-ios-dark { color: var(--ios-dark); }
+  
+  .bg-ios-blue { background-color: var(--ios-blue); }
+  .bg-ios-green { background-color: var(--ios-green); }
+  .bg-ios-orange { background-color: var(--ios-orange); }
+  .bg-ios-light-gray { background-color: var(--ios-light-gray); }
+  
+  .border-ios-blue { border-color: var(--ios-blue); }
+  
+  .hover\:bg-ios-blue:hover { background-color: var(--ios-blue); }
+  .hover\:text-ios-blue:hover { color: var(--ios-blue); }
+}
