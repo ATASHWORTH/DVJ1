@@ -37,8 +37,9 @@ The application follows a modern full-stack architecture with clear separation b
 
 ### Storage Implementation
 - **Interface**: `IStorage` abstraction for data operations
-- **Current Implementation**: In-memory storage (`MemStorage`) for development
-- **Designed for**: Easy swapping to database-backed storage
+- **Current Implementation**: PostgreSQL database storage (`DatabaseStorage`) with Drizzle ORM
+- **Database**: Neon PostgreSQL serverless with persistent storage
+- **Migration**: Automatically managed through Drizzle Kit
 
 ### UI Components
 - **Design System**: shadcn/ui components with iOS-inspired styling
