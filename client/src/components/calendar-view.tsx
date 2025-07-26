@@ -169,18 +169,35 @@ export default function CalendarView({ onDateSelect }: CalendarViewProps) {
         </div>
         
         <div className="mt-4 pt-4 border-t border-gray-100">
-          <div className="flex items-center justify-center space-x-6 text-sm text-ios-gray">
+          <h4 className="text-sm font-medium text-ios-dark mb-3 text-center">Weekly Virtue Schedule</h4>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-ios-gray">
             <div className="flex items-center">
-              <div className="w-3 h-3 bg-ios-blue rounded-full mr-2"></div>
-              <span>Compassion</span>
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#EF4444" }}></div>
+              <span>Sun: Charity</span>
             </div>
             <div className="flex items-center">
-              <div className="w-3 h-3 bg-ios-green rounded-full mr-2"></div>
-              <span>Patience</span>
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#007AFF" }}></div>
+              <span>Mon: Prudence</span>
             </div>
             <div className="flex items-center">
-              <div className="w-3 h-3 bg-ios-orange rounded-full mr-2"></div>
-              <span>Gratitude</span>
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#8B5CF6" }}></div>
+              <span>Tue: Justice</span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#34C759" }}></div>
+              <span>Wed: Fortitude</span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#6366F1" }}></div>
+              <span>Thu: Temperance</span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#FF9500" }}></div>
+              <span>Fri: Faith</span>
+            </div>
+            <div className="flex items-center">
+              <div className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: "#F59E0B" }}></div>
+              <span>Sat: Hope</span>
             </div>
           </div>
         </div>

@@ -7,10 +7,11 @@ import CalendarView from "@/components/calendar-view";
 import SearchView from "@/components/search-view";
 import SettingsView from "@/components/settings-view";
 import { JournalEntry } from "@shared/schema";
+import { getTodaysVirtue, getVirtueForDay } from "@/lib/virtues";
 
 export default function Home() {
   const [currentView, setCurrentView] = useState("today");
-  const [selectedVirtue, setSelectedVirtue] = useState("compassion");
+  const [selectedVirtue, setSelectedVirtue] = useState(() => getTodaysVirtue().id);
   const [currentDate, setCurrentDate] = useState(new Date().toISOString().split('T')[0]);
 
   const { data: allEntries = [] } = useQuery<JournalEntry[]>({
@@ -22,12 +23,16 @@ export default function Home() {
     enabled: !!currentDate,
   });
 
-  // Update selected virtue from today's entry if it exists
+  // Update selected virtue based on current date or existing entry
   useEffect(() => {
     if (todayEntry && todayEntry.virtue) {
       setSelectedVirtue(todayEntry.virtue);
+    } else {
+      // Set virtue based on the day of the week for the current date
+      const virtueForDate = getVirtueForDay(new Date(currentDate));
+      setSelectedVirtue(virtueForDate.id);
     }
-  }, [todayEntry]);
+  }, [todayEntry, currentDate]);
 
   const handleDateSelect = (date: string) => {
     setCurrentDate(date);
@@ -86,6 +91,7 @@ export default function Home() {
             <VirtueSelector 
               selectedVirtue={selectedVirtue}
               onVirtueSelect={setSelectedVirtue}
+              date={currentDate}
             />
             <JournalEditor 
               selectedVirtue={selectedVirtue}

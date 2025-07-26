@@ -131,7 +131,8 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
   };
 
   const virtue = getVirtueById(selectedVirtue);
-  const prompts = virtue?.prompts || [];
+  const practices = virtue?.practices || [];
+  const scriptures = virtue?.scriptures || [];
 
   const formatLastSaved = (date: Date) => {
     return date.toLocaleTimeString('en-US', { 
@@ -161,18 +162,36 @@ export default function JournalEditor({ selectedVirtue, entry, date }: JournalEd
         </div>
       </div>
 
-      {/* Virtue-specific prompts */}
-      {prompts.length > 0 && (
+      {/* Virtue description and practices */}
+      {virtue && (
         <div className="bg-blue-50 rounded-xl p-4 mb-4">
-          <h3 className="text-sm font-medium text-ios-blue mb-2">
-            <i className="fas fa-question-circle mr-2"></i>
-            Reflection Prompts for {virtue?.name}
-          </h3>
-          <ul className="text-sm text-gray-700 space-y-1">
-            {prompts.map((prompt, index) => (
-              <li key={index}>• {prompt}</li>
-            ))}
-          </ul>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-medium text-ios-blue">
+              <i className="fas fa-bookmark mr-2"></i>
+              {virtue.name} - {virtue.category}
+            </h3>
+          </div>
+          <p className="text-sm text-gray-700 mb-3 italic">{virtue.description}</p>
+          
+          <div className="mb-3">
+            <h4 className="text-sm font-medium text-gray-800 mb-2">Today I will practice {virtue.name.toLowerCase()} by...</h4>
+            <ul className="text-sm text-gray-700 space-y-1">
+              {practices.map((practice: string, index: number) => (
+                <li key={index}>• {practice}</li>
+              ))}
+            </ul>
+          </div>
+          
+          {scriptures.length > 0 && (
+            <div className="pt-3 border-t border-blue-200">
+              <h4 className="text-sm font-medium text-gray-800 mb-1">Scripture:</h4>
+              <div className="text-xs text-gray-600">
+                {scriptures.map((scripture: string, index: number) => (
+                  <div key={index}>{scripture}</div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

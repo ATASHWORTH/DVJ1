@@ -50,9 +50,12 @@ The application follows a modern full-stack architecture with clear separation b
 - **Responsive Design**: Mobile-first approach with adaptive layouts
 
 ### Virtue System
-- **Predefined Virtues**: Compassion, Patience, Gratitude, Courage, etc.
-- **Features**: Each virtue has associated colors, icons, and reflection prompts
-- **Extensible**: Easy to add new virtues with consistent theming
+- **7-Day Virtue Cycle**: Based on theological and cardinal virtues assigned by day of week
+- **Cardinal Virtues**: Prudence (Mon), Justice (Tue), Fortitude (Wed), Temperance (Thu)
+- **Theological Virtues**: Faith (Fri), Hope (Sat), Charity/Love (Sun)
+- **Features**: Each virtue includes description, daily practices, scripture references, and unique colors
+- **Auto-Assignment**: Virtue automatically selected based on current day of week
+- **Manual Override**: Users can select different virtue if desired
 
 ## Data Flow
 

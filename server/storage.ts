@@ -48,6 +48,7 @@ export class MemStorage implements IStorage {
     const journalEntry: JournalEntry = {
       id,
       ...entry,
+      wordCount: entry.wordCount || "0",
       createdAt: now,
       updatedAt: now,
     };
